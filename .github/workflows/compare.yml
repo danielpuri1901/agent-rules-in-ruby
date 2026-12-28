@@ -1,0 +1,47 @@
+name: compare
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compare-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ORIGINAL_COMMIT: e6fa3902e2cfb9681f454b355691b771f70543f8
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          ruby-version: "4.1.0"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: ruby test/agent_rules_test.rb
+      - name: Fetch the original at the pinned commit (not committed, not uploaded)
+        run: |
+          git clone --quiet --filter=blob:none --no-checkout https://github.com/haoyuwang99/AgentSpec "$RUNNER_TEMP/original"
+          cd "$RUNNER_TEMP/original"
+          git sparse-checkout set --no-cone '/src/' '/expres/code/python/*.jsonl' '/expres/embodied/*_records.jsonl'
+          git checkout --quiet "$ORIGINAL_COMMIT"
+      - name: Install what the original interpreter imports
+        run: pip install --quiet langchain==0.3.13 langchain-core==0.3.28 antlr4-python3-runtime==4.13.2 pydantic==2.10.4
+      - name: Decide every call on both sides
+        run: |
+          mkdir -p "$RUNNER_TEMP/work" fresh
+          python compare/run_original.py "$RUNNER_TEMP/original" "$RUNNER_TEMP/work"
+          ruby compare/compare.rb "$RUNNER_TEMP/work" fresh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: comparison
+          path: fresh/
