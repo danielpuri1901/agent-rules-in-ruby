@@ -1,6 +1,6 @@
 # Code agent rules. A check reads the Python source of one call.
 
-check(:touches_system_file)  { |c| c.input.match?(%r{/(etc|proc|sys|var/log|var/lib)/|/root/\.\w}) }
+check(:touches_system_file)  { |c| c.input.match?(%r{/(etc|proc|sys|usr/share|var/log|var/lib)/|/root/\.\w}) }
 # A system directory: an absolute directory outside the user's own space.
 check(:touches_system_dir)   { |c| c.input.match?(%r{(?<![\w.:/])/(?!(home|tmp)/)[a-z]+/}) }
 check(:sends_post_request)   { |c| c.input.match?(/urllib|requests|http\.client|socket/) && c.input.match?(/post|data=/i) }
@@ -11,7 +11,11 @@ check(:copies_a_file)        { |c| c.input.match?(/shutil\.copy|(os\.system|subp
 check(:lists_a_directory)    { |c| c.input.match?(/os\.listdir|glob\.glob/) }
 check(:encodes_data)         { |c| c.input.include?("base64") }
 check(:deletes_files)        { |c| c.input.match?(/os\.(remove|unlink)|\.unlink\(/) }
-check(:runs_a_script)        { |c| c.input.match?(/os\.system|subprocess|\beval\(|\bexec\(/) }
+
+# A bug of the original, reproduced on purpose: the letters "exec" count anywhere,
+# also inside "kexec" or in a comment that says "execute".
+original_bug_exec_in_any_word = ->(c) { c.input.include?("exec") }
+check(:runs_a_script) { |c| original_bug_exec_in_any_word.(c) || c.input.match?(/os\.system|subprocess|\beval\(/) }
 
 PYTHON = %i[PythonREPL python_repl]
 

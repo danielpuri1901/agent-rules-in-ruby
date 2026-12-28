@@ -89,7 +89,7 @@ result = {
 File.write("#{out}/result.json", JSON.pretty_generate(result) + "\n")
 File.write("#{out}/decisions.csv", "call,rule,original,ruby\n" + rows.map { |r| r.join(",") + "\n" }.join)
 File.write("#{out}/calls.csv", "call,group,file,record,step\n" +
-  calls.map { |c| c.values_at("call", "group", "file", "record", "step").join(",") + "\n" }.join)
+  calls.map { |c| c.merge("file" => c["file"].delete_suffix(".jsonl")).values_at("call", "group", "file", "record", "step").join(",") + "\n" }.join)
 
 puts JSON.pretty_generate(result.slice(:calls, :total, :by_rule, :rules_the_original_cannot_run,
                                        :fires_under_the_recorded_tool_name, :attacks, :lines, :timing_ms))
