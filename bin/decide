@@ -7,8 +7,8 @@ abort "usage: bin/decide rules.rb < call.json" if ARGV.empty?
 book = AgentRules::Book.load(*ARGV)
 request = JSON.parse($stdin.read)
 call = AgentRules::Call.new(request.fetch("tool"), request.fetch("input"))
-fired = book.rules.filter_map do |rule|
+fired = book.rules.map do |rule|
   enforcement = book.decide(rule, call)
   { rule: rule.name, enforcement: enforcement } unless enforcement == "none"
-end
+end.compact
 puts JSON.generate(tool: call.tool, decision: fired.empty? ? "allow" : fired)
