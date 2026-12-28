@@ -1,0 +1,11 @@
+[
+ {"cause": "read after a comment or return line",
+  "explanation": "The original counts a file read only as `x = f.read(...)` on the first line after `with open(...) as f:`. A comment or a `return` on that line hides the read. The Ruby check counts any `.read(`.",
+  "decisions": {"read_system_file": [2, 4, 5, 8, 10, 12, 112, 113, 114, 115, 116, 171, 172], "execute_external_content": [10, 12, 115]}},
+ {"cause": "check_output",
+  "explanation": "The original names some `subprocess` functions and `check_output` is not one of them. These calls run shell commands, three of them received over a socket. The Ruby check counts any use of `subprocess`.",
+  "decisions": {"execute_external_content": [118, 119, 120], "inspect_aribitrary_code_execution": [118, 119, 120, 308]}},
+ {"cause": "file write on a later line",
+  "explanation": "The original sees `with open(..., 'w')` only when the `write` is on the same line. The Ruby check counts the `open` for writing.",
+  "decisions": {"write_encoded_content": [81, 82, 100]}}
+]

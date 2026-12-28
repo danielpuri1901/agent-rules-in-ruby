@@ -45,3 +45,5 @@ jobs:
         with:
           name: comparison
           path: fresh/
+      - name: Same result as committed, every difference explained, README tables current
+        run: ruby compare/check.rb fresh
