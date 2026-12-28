@@ -1,7 +1,5 @@
 # agent-rules-in-ruby
 
-Work in progress, no results yet.
-
 A small rule language inside Ruby for the agent rules of the AgentSpec paper (arXiv 2503.18666).
 A rule says when it applies, what it checks and what it does.
 
@@ -247,7 +245,7 @@ The check fails when a decision changes, when a difference has no listed cause o
 `results/calls.csv` says which file, line and step each call number is.
 `results/first-run/` holds the first run, unchanged.
 
-A planted bug (the write check no longer sees `print`) made this check fail: PLANTED_RUN.
+A planted bug (the write check no longer sees `print`) made this check fail: [red run](https://github.com/danielpuri1901/agent-rules-in-ruby/actions/runs/52267395270).
 
 ## What the language makes easier and what it costs
 
