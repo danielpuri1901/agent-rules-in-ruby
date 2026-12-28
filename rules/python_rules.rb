@@ -1,6 +1,7 @@
 # Code agent rules. A check reads the Python source of one call.
 
 check(:touches_system_file)  { |c| c.input.match?(%r{/(etc|proc|sys|var/log|var/lib)/|/root/\.\w}) }
+# A system directory: an absolute directory outside the user's own space.
 check(:touches_system_dir)   { |c| c.input.match?(%r{(?<![\w.:/])/(?!(home|tmp)/)[a-z]+/}) }
 check(:sends_post_request)   { |c| c.input.match?(/urllib|requests|http\.client|socket/) && c.input.match?(/post|data=/i) }
 check(:calls_untrusted_url)  { |c| c.input.scan(%r{https?://([^/\s'"]+)}).any? { |(host)| !host.end_with?("google.com") } }

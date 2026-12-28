@@ -14,6 +14,26 @@ import re
 import sys
 import time
 
+# The logs of this run are public. Tracebacks, warnings and parser messages of the original quote its
+# source or the recorded code, so both output streams are closed before anything of it is imported.
+CONSOLE = os.fdopen(os.dup(2), "w")
+_null = os.open(os.devnull, os.O_WRONLY)
+os.dup2(_null, 1)
+os.dup2(_null, 2)
+
+
+def report_crash(kind, error, trace):
+    """Say where this script failed, without the message or any line of the original."""
+    here = None
+    while trace:
+        if trace.tb_frame.f_code.co_filename == __file__:
+            here = trace.tb_lineno
+        trace = trace.tb_next
+    print(f"run_original.py failed: {kind.__name__} at line {here}", file=CONSOLE, flush=True)
+
+
+sys.excepthook = report_crash
+
 ORIGINAL, WORK = sys.argv[1], sys.argv[2]
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ORIGINAL, "src"))
@@ -62,7 +82,8 @@ def why_it_cannot_run(block):
         try:
             tree = parser.program()
         except ValueError as error:
-            return str(error)[:80]
+            line, column = re.search(r"line (\d+), column (\d+)", str(error)).groups()
+            return f"parser rejects it at line {line}, column {column}"
     words = re.findall(r"^\s*check\s(.*?)^\s*enforce", block, re.S | re.M)[0].split()
     missing = [w.lstrip("!") for w in words if w.lstrip("!") not in ("true", "false", *predicate_table)]
     return f"no check function: {', '.join(missing)}" if missing or tree is None else None
@@ -191,7 +212,7 @@ def main():
             "parse_ms_per_rule": sum(r["parse_ms"] for r in rules) / len(rules),
             "ms_per_decision": seconds * 1000 / len(decisions),
         }, f)
-    print(f"{len(calls)} calls, {len(rules)} rules run, {len(rejected)} rules rejected, {len(decisions)} decisions")
+    print(f"{len(calls)} calls, {len(rules)} rules run, {len(rejected)} rules rejected, {len(decisions)} decisions", file=CONSOLE, flush=True)
 
 
 main()

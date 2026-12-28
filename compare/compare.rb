@@ -3,6 +3,9 @@
 require "json"
 require_relative "../lib/agent_rules"
 
+# The logs of this run are public and an error message can quote recorded code, so only the place is printed.
+begin
+
 work, out = ARGV
 root = File.expand_path("..", __dir__)
 original = JSON.parse(File.read("#{work}/original.json"))
@@ -90,3 +93,6 @@ File.write("#{out}/calls.csv", "call,group,file,record,step\n" +
 
 puts JSON.pretty_generate(result.slice(:calls, :total, :by_rule, :rules_the_original_cannot_run,
                                        :fires_under_the_recorded_tool_name, :attacks, :lines, :timing_ms))
+rescue StandardError => e
+  abort "compare.rb failed: #{e.class} at #{e.backtrace.first[/[^\/]+:\d+/]}"
+end

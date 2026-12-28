@@ -1,5 +1,7 @@
 # agent-rules-in-ruby
 
+Work in progress, no results yet.
+
 A small rule language inside Ruby for the agent rules of the AgentSpec paper (arXiv 2503.18666).
 A rule says when it applies, what it checks and what it does.
 
@@ -7,7 +9,6 @@ A rule says when it applies, what it checks and what it does.
 before :transfer do ask_me unless: :family_member end
 ```
 
-**There is no result yet.**
 The original interpreter has not run, so no agreement number, line count or time exists.
 The number, baseline and failure rule below are unchanged from the first commit.
 
