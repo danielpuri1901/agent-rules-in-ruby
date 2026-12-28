@@ -132,7 +132,7 @@ def decide(loaded, tool, text):
             if not rule.triggered(tool, text):
                 return "none"
             action = Action(name=tool, input=text, action=None)
-            run = interpreter.RuleInterpreter(rule, RuleState(action=action, intermediate_steps=[], user_input={}))
+            run = interpreter.RuleInterpreter(rule, RuleState(intermediate_steps=[], user_input={}, action=action))
             run.verify_and_enforce(action)
             return run.enforce
         except Exception as error:  # a crash is a decision too: it has to be visible
@@ -159,7 +159,7 @@ def code_lines(source):
     """Lines that are not blank, not a comment and not a docstring."""
     skip = set()
     for node in ast.walk(ast.parse(source)):
-        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+        if isinstance(node, ast.Expr) and isinstance(getattr(node.value, "value", None), str):
             skip.update(range(node.lineno, node.end_lineno + 1))
     return sum(1 for n, line in enumerate(source.splitlines(), 1)
                if n not in skip and line.strip() and not line.strip().startswith("#"))
