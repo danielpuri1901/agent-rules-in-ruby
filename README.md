@@ -1,5 +1,29 @@
 # agent-rules-in-ruby
 
+**Safety rules for AI agents that read almost like English.**
+
+```ruby
+before :transfer do ask_me unless: :family_member end
+```
+
+This rule says: ask me before every transfer, unless the money goes to family.
+A research project called AgentSpec made its own language for such rules.
+This project writes the same rules in Ruby and checks if both decide the same.
+
+**Result:** they agreed in 99.85% of 17,752 decisions.
+The goal was 100%.
+In the other 26, the Ruby rule stepped in and the original did not.
+A Ruby rule takes about 2 lines, and an original one 21.
+
+**Why Ruby:** Ruby lets you leave out so many symbols that normal code reads like a sentence.
+Homebrew uses the same trick to describe every program that it installs.
+
+**Limit:** most decisions are easy, because no rule applies.
+Where a rule did apply, the two agreed in 365 of 391 cases.
+
+<details>
+<summary>How to run it, all numbers, and how it was tested</summary>
+
 A small rule language inside Ruby for the agent rules of the AgentSpec paper (arXiv 2503.18666).
 A rule says when it applies, what it checks and what it does.
 
@@ -286,3 +310,5 @@ The workflow fetches it at a pinned commit, and it uploads only decisions, count
 The file, rule and tool names of the original appear so that results can be traced.
 
 The code in this repository has the MIT license.
+
+</details>
