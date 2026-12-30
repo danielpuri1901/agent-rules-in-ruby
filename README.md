@@ -1,25 +1,21 @@
 # agent-rules-in-ruby
 
-**Safety rules for AI agents that read almost like English.**
+**Guardrail DSL for AI agents (Ruby)**
 
 ```ruby
 before :transfer do ask_me unless: :family_member end
 ```
 
-This rule says: ask me before every transfer, unless the money goes to family.
-A research project called AgentSpec made its own language for such rules.
-This project writes the same rules in Ruby and checks if both decide the same.
+A guardrail is a rule that stops an agent, or asks a person, before a risky tool call.
+The rule above asks me before every transfer, unless the money goes to family.
+A DSL is a small language for one job.
+Ruby is good for that, because normal Ruby code can read almost like English.
 
-**Result:** they agreed in 99.85% of 17,752 decisions.
-The goal was 100%.
-In the other 26, the Ruby rule stepped in and the original did not.
-A Ruby rule takes about 2 lines, and an original one 21.
-
-**Why Ruby:** Ruby lets you leave out so many symbols that normal code reads like a sentence.
-Homebrew uses the same trick to describe every program that it installs.
-
-**Limit:** most decisions are easy, because no rule applies.
-Where a rule did apply, the two agreed in 365 of 391 cases.
+I rewrote 12 rules of AgentSpec, a research project with its own rule language, and compared both on 5,988 recorded tool calls.
+They made the same decision in 99.85% of 17,752 cases, and the goal was 100%.
+A rule takes about 2 lines in Ruby and 21 in the original.
+In most cases no rule fires, which makes them easy.
+Where a rule fired, both agreed in 365 of 391 cases.
 
 <details>
 <summary>How to run it, all numbers, and how it was tested</summary>
